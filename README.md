@@ -21,6 +21,8 @@ LLM-чат добавляет ещё один поток текста, но не
 
 Платформа вокруг агента, а не «чат с инструментами»:
 
+![Архитектура Nordicore Agent](docs/architecture.png)
+
 ```mermaid
 flowchart LR
   U[Оператор] --> C[Console]
