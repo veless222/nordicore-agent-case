@@ -1,3 +1,5 @@
+![License: CC BY-NC-ND 4.0](https://img.shields.io/badge/License-CC%20BY--NC--ND%204.0-lightgrey.svg)
+
 # Nordicore Agent: агент, которому можно доверить смену
 
 **Sanitized case study.** Без кода продукта, клиентских данных и внутренних URL.
@@ -90,4 +92,7 @@ Python · FastAPI · Pydantic · Node/TypeScript · React · PostgreSQL · Docke
 
 ## Лицензия
 
-Текст: CC BY 4.0. Названия и логотипы принадлежат правообладателям.
+Текст, схема и PDF: **CC BY-NC-ND 4.0** — можно делиться с указанием авторства,
+**без коммерческого использования и без производных работ**.  
+Код продукта, реальные данные и доступ к системе в репозиторий не входят.
+Подробнее — [NOTICE](NOTICE), полный текст — [LICENSE](LICENSE).
