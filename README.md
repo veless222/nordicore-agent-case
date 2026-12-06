@@ -37,6 +37,25 @@ flowchart LR
   L --> C
 ```
 
+## Полная карта возможностей
+
+![Полная карта возможностей](docs/capability-map.png)
+
+Не только «тикет → gate → evidence». В агенте восемь слоёв:
+
+| Слой | Что входит |
+|---|---|
+| **Интерфейсы** | Console/PWA/Capacitor, `/ask` + OpenAPI, планшет цеха, голос/IVR, Telegram/mobile, Service Desk/1C/почта |
+| **Ядро агента** | `orchestrator_v9`, dispatcher, tool loop, MCP gateway, local/cloud/hybrid LLM, memory/RAG, tools (FS, browser, git, network) |
+| **Власть оператора** | тикеты и tenant, смены/job, human-gate, approvals, trace/evidence, checkpoints/rollback, canary |
+| **Безопасность/Ops** | fail-closed, read-only профили, path allowlist, OT-write gate, tenant isolation, health/metrics, audit |
+| **Industrial/OT** | Modbus, OPC UA, AAS pilot, ИКСАР glasses/tablet, industrial handoff, incident/shift; без переписывания SCADA/PLC |
+| **Знание/язык** | Language Lab: `russian_normative` / `bukvitsa_interpretive`, claims/provenance, eval v3/IAA, SFT/LoRA gate, RAG/corpus |
+| **Контент/маркетплейс** | Content Studio, ComfyUI/TTS, QC/publish gate, Ozon/WB/ЯМ, supply chain/PIM, ads read-only |
+| **Обучение/MCP** | ACI accept-only, SFT/DPO, canary/snapshots, MCP-пул, sibling products, no silent weights |
+
+Схема выше показывает контур, карта — полный набор слоёв. Агент готовит, MCP достаёт факты, человек подтверждает, `trace_id` фиксирует след.
+
 ### 1. Authority слой
 Тикет, смена и job закрываются в одном месте. Действие привязано к роли,
 tenant/site и подтверждению человека. Агент не получает «все права» по умолчанию.
