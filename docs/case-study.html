@@ -1,0 +1,436 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Nordicore Agent — case study</title>
+<style>
+:root{
+  --navy:#071423; --navy2:#0b1c2e; --ink:#0f2235; --body:#344b60; --muted:#647d94;
+  --line:#d9e3ee; --bg:#f4f7fb; --card:#ffffff;
+  --cyan:#0891b2; --blue:#1d4ed8; --amber:#b45309; --green:#047857; --red:#be123c;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:#fff;color:var(--ink);
+  font-family:"DejaVu Sans","Liberation Sans",sans-serif;font-size:9.6pt;line-height:1.5}
+@page{size:A4;margin:0}
+.page{position:relative;width:210mm;height:297mm;padding:16mm 16mm 13mm;overflow:hidden;background:var(--bg);page-break-after:always;break-after:page}
+.page:last-child{page-break-after:auto;break-after:auto}
+.page:before{content:"";position:absolute;inset:0;pointer-events:none;background:
+  radial-gradient(420px 220px at 93% 0%,rgba(8,145,178,.06),transparent 65%),
+  radial-gradient(320px 220px at 0% 100%,rgba(180,83,9,.04),transparent 60%)}
+.page.dark{background:var(--navy);color:#e8f0fc}
+.page.dark:before{background:radial-gradient(520px 300px at 90% 0%,rgba(56,189,248,.12),transparent 60%),radial-gradient(420px 300px at 0% 100%,rgba(251,191,36,.06),transparent 60%)}
+.cover{padding:0}
+.cover img{display:block;width:210mm;height:297mm;object-fit:cover}
+.foot{position:absolute;left:16mm;right:16mm;bottom:7mm;z-index:2;display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--line);padding-top:3mm;font-size:7pt;letter-spacing:.12em;color:#71879c;text-transform:uppercase}
+.dark .foot{border-color:rgba(103,232,249,.18);color:#7b95b2}
+.pnum{font-variant-numeric:tabular-nums}
+.header{position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;margin-bottom:9mm}
+.brandline{display:flex;align-items:center;gap:3mm}.mark{width:8mm;height:8mm;border-radius:2mm;display:grid;place-items:center;background:linear-gradient(135deg,#67e8f9,#60a5fa);color:#06111e;font-weight:800;font-size:13pt}
+.brandline b{font-size:8pt;letter-spacing:.2em;display:block}.brandline small{font-size:6pt;letter-spacing:.22em;color:#7b95b2;display:block;margin-top:1px}
+.tag{border:1px solid var(--line);border-radius:99px;padding:1.5mm 3mm;font-size:6.5pt;letter-spacing:.16em;color:var(--muted);text-transform:uppercase;background:rgba(255,255,255,.55)}
+.dark .tag{border-color:rgba(103,232,249,.25);color:#9db6d1;background:rgba(255,255,255,.03)}
+.kicker{position:relative;z-index:2;font-size:7pt;letter-spacing:.3em;color:var(--cyan);text-transform:uppercase;margin:0 0 3mm}
+h1{position:relative;z-index:2;font-size:26pt;line-height:1.04;letter-spacing:-.035em;margin:0 0 4mm;font-weight:800}
+h2{position:relative;z-index:2;font-size:20pt;line-height:1.08;letter-spacing:-.03em;margin:0 0 3.5mm;font-weight:800}
+h3{font-size:10.5pt;line-height:1.3;margin:0 0 2mm;letter-spacing:-.01em}
+p{position:relative;z-index:2;margin:0 0 3.2mm;color:var(--body)}
+.lead{font-size:11pt;line-height:1.55;color:#27445d;max-width:172mm}
+.muted{color:var(--muted)}
+.small{font-size:8pt;color:var(--muted);line-height:1.5}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:4mm}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:3.2mm}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:2.8mm}
+.card{position:relative;z-index:2;border:1px solid var(--line);border-radius:3.5mm;background:var(--card);padding:4.2mm 4.6mm;break-inside:avoid}
+.card h3{color:var(--ink)}
+.card p{font-size:8.7pt;margin:0;color:var(--body)}
+.card .num{font-family:"DejaVu Sans Mono",monospace;font-size:7pt;letter-spacing:.12em;color:var(--cyan);margin-bottom:2mm}
+.card.accent{border-color:rgba(8,145,178,.35);background:linear-gradient(160deg,#f7fdff,#fff)}
+.card.warn{border-color:rgba(180,83,9,.3);background:linear-gradient(160deg,#fffaf2,#fff)}
+.card.good{border-color:rgba(4,120,87,.28);background:linear-gradient(160deg,#f5fdf8,#fff)}
+.quote{position:relative;z-index:2;border-left:1mm solid var(--cyan);background:rgba(8,145,178,.06);padding:4mm 5mm;border-radius:0 3mm 3mm 0;font-size:10pt;line-height:1.55;color:#164e63;margin:4mm 0}
+.dark .quote{border-color:var(--cyan);background:rgba(103,232,249,.06);color:#c7def2}
+.bullets{position:relative;z-index:2;margin:0;padding:0;list-style:none}
+.bullets li{position:relative;padding-left:6mm;margin:0 0 2.2mm;color:var(--body);font-size:9pt;line-height:1.5}
+.bullets li:before{content:"—";position:absolute;left:0;color:var(--cyan);font-weight:700}
+.dark .bullets li{color:#b7cee4}
+.shot{display:block;width:100%;height:auto;border-radius:3mm;border:1px solid #17324a;box-shadow:0 3mm 9mm rgba(7,20,35,.18);break-inside:avoid}
+.caption{position:relative;z-index:2;font-size:7.4pt;color:var(--muted);line-height:1.45;margin-top:2.2mm}
+.caption b{color:var(--body)}
+.arch{width:100%;height:auto;border-radius:2mm;border:1px solid #1d3c58;display:block}
+.flow{display:flex;align-items:stretch;gap:1.8mm;margin-top:3mm}
+.flow .step{flex:1;border:1px solid var(--line);border-radius:2.6mm;background:#fff;padding:2.8mm 2.6mm;min-width:0}
+.flow .step b{display:block;font-size:7pt;letter-spacing:.09em;color:var(--cyan);margin-bottom:1.2mm}
+.flow .step span{display:block;font-size:7.2pt;line-height:1.35;color:var(--body)}
+.flow .arrow{display:grid;place-items:center;color:#7aa6bf;font-size:12pt;flex:0 0 4mm}
+table{position:relative;z-index:2;width:100%;border-collapse:collapse;font-size:8pt;line-height:1.4}
+th{background:#eaf1f8;color:#16354d;text-align:left;font-size:7pt;letter-spacing:.12em;text-transform:uppercase;padding:2.2mm 2.4mm;border-bottom:1px solid var(--line)}
+td{padding:2.1mm 2.4mm;border-bottom:1px solid #e7eef6;vertical-align:top;color:var(--body)}
+td b{color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:1.8mm;position:relative;z-index:2}
+.chip{border:1px solid var(--line);border-radius:99px;padding:1.2mm 2.6mm;font-size:7pt;color:#3e5b72;background:rgba(255,255,255,.65)}
+.chip.cy{border-color:rgba(8,145,178,.35);color:#0e7490}.chip.am{border-color:rgba(180,83,9,.35);color:#b45309}.chip.gr{border-color:rgba(4,120,87,.3);color:#047857}
+.kv{display:flex;justify-content:space-between;gap:3mm;border-top:1px solid #e7eef6;padding:2mm 0;font-size:8pt;color:var(--muted)}
+.kv:first-child{border-top:0}.kv b{color:var(--ink);text-align:right;font-weight:600}
+.callout{position:relative;z-index:2;border:1px solid #f0d5a8;background:#fff8ec;border-radius:3mm;padding:3.6mm 4.2mm;font-size:8.4pt;line-height:1.5;color:#70460f}
+.dark .callout{background:rgba(251,191,36,.07);border-color:rgba(251,191,36,.25);color:#f3d49a}
+.divider{height:1px;background:var(--line);margin:4mm 0;position:relative;z-index:2}
+.end{position:relative;z-index:2;margin-top:6mm;border-top:1px solid rgba(103,232,249,.2);padding-top:5mm;display:flex;justify-content:space-between;gap:8mm;align-items:flex-start}
+.end .big{font-size:21pt;line-height:1.1;letter-spacing:-.03em;margin:0 0 3mm}
+.end a{color:#67e8f9;text-decoration:none}
+.two-col{display:grid;grid-template-columns:1.15fr .85fr;gap:7mm;position:relative;z-index:2}
+.three-col{display:grid;grid-template-columns:repeat(3,1fr);gap:4mm;position:relative;z-index:2}
+.stat{position:relative;z-index:2;border:1px solid var(--line);border-radius:3mm;background:#fff;padding:3.6mm}
+.stat .n{font-size:17pt;font-weight:800;letter-spacing:-.03em;margin:0 0 1mm}.stat .l{font-size:7pt;letter-spacing:.16em;color:var(--muted);text-transform:uppercase}
+</style>
+</head>
+<body>
+
+<!-- 1 COVER -->
+<section class="page cover"><img src="cover-portrait.png" alt="Nordicore Agent — обложка кейса"></section>
+
+<!-- 2 SHORT -->
+<section class="page">
+  <div class="header"><div class="brandline"><div class="mark">N</div><div><b>NORDEKOR</b><small>INDUSTRIAL AI · AGENT SYSTEMS</small></div></div><div class="tag">Sanitized case study</div></div>
+  <div class="kicker">01 / Коротко</div>
+  <h2>Агент не должен быть чёрным ящиком</h2>
+  <p class="lead">На производстве цена ошибки выше скорости ответа. Поэтому кейс не про «умный чат», а про контур, где у действия есть владелец, основание и след.</p>
+  <div class="grid3" style="margin-top:7mm">
+    <div class="card accent"><div class="num">01 / ПРОБЛЕМА</div><h3>Работа живёт в переписке</h3><p>Тикет, кто заказал, что сделано, почему повтор и где остановились — в разных местах. LLM-чат добавляет ещё один поток текста.</p></div>
+    <div class="card"><div class="num">02 / ПОДХОД</div><h3>Платформа вокруг агента</h3><p>Orchestrator, MCP-инструменты, human-gate, evidence и обучение на принятых правках. Не «все права по умолчанию».</p></div>
+    <div class="card warn"><div class="num">03 / ГРАНИЦА</div><h3>OT не переписываем</h3><p>SCADA/PLC остаются на месте. Industrial-контур читает и готовит; запись — только через отдельный контур и человека.</p></div>
+  </div>
+  <div class="quote">Агент готовит. MCP достаёт факты. Человек подтверждает. <b>trace_id</b> фиксирует след.</div>
+  <div class="grid2">
+    <div><h3 style="margin-bottom:2mm">Что внутри</h3><ul class="bullets"><li>архитектура контура и восемь слоёв возможностей;</li><li>пульт смены, human gate и evidence/trace;</li><li>границы OT и fail-closed политики;</li><li>обучение на принятых правках, без «тихих» весов.</li></ul></div>
+    <div class="card"><div class="num">NDA / SCOPE</div><h3>Что здесь не раскрывается</h3><p>Нет кода продукта, клиентских данных, внутренних URL и внедренческих метрик. Экраны — санитизированные концепты, не скриншоты заказчика.</p></div>
+  </div>
+
+  <div class="divider"></div>
+  <div class="kicker" style="margin-bottom:2.5mm">Принципы</div>
+  <div class="grid3">
+    <div class="card"><div class="num">01 / ОДИН КОНТУР</div><h3>Тикет = работа</h3><p>Запрос, план, действие и evidence живут в одном контуре, а не в четырёх чатах.</p></div>
+    <div class="card"><div class="num">02 / ПРОВЕРЯЕМОСТЬ</div><h3>Сначала факты</h3><p>Инструменты достают данные; модель не выдумывает основание для записи.</p></div>
+    <div class="card"><div class="num">03 / ГРАНИЦА</div><h3>Не всё автоматизируем</h3><p>Там, где ошибка дорогая, остаётся человек и явный approval.</p></div>
+  </div>
+
+  <div class="foot"><span>Nordicore Agent · case study</span><span>Архитектура и продуктовые поверхности</span><span class="pnum">02</span></div>
+</section>
+
+<!-- 3 PROBLEM -->
+<section class="page">
+  <div class="header"><div class="brandline"><div class="mark">N</div><div><b>NORDEKOR</b><small>INDUSTRIAL AI · AGENT SYSTEMS</small></div></div><div class="tag">Problem</div></div>
+  <div class="kicker">02 / Проблема</div>
+  <h2>Смена живёт в переписке</h2>
+  <p class="lead">Задача не в том, чтобы модель «ответила красиво». Задача в том, чтобы работа закрывалась, а решение можно было объяснить.</p>
+  <div class="grid2" style="margin-top:5mm">
+    <div class="card"><div class="num">01</div><h3>Кто имеет право запустить?</h3><p>Роль, tenant/site и подтверждение человека должны быть явными. У агента нет «всех прав» по умолчанию.</p></div>
+    <div class="card"><div class="num">02</div><h3>Что считается доказательством?</h3><p>«Сделано» — это подтверждённое действие и ссылки на факты, а не текст модели.</p></div>
+    <div class="card"><div class="num">03</div><h3>Что если инструмент упал?</h3><p>Честный статус «не выполнено / нет данных» важнее имитации успеха.</p></div>
+    <div class="card"><div class="num">04</div><h3>Где обязателен человек?</h3><p>Публикация, запись, изменение доступа — точки, где ошибка дороже задержки.</p></div>
+  </div>
+  <div class="callout" style="margin-top:6mm"><b>Чат не решает ответственность.</b> Он добавляет ещё один источник правды. Нужен контур, который связывает тикет, инструмент, подтверждение и результат.</div>
+  <div class="grid3" style="margin-top:6mm">
+    <div class="stat"><div class="l">Риск 1</div><div class="n">Тихий write</div><div class="small">Действие без явного approval и audit.</div></div>
+    <div class="stat"><div class="l">Риск 2</div><div class="n">Фейковый done</div><div class="small">Ответ модели принят за результат.</div></div>
+    <div class="stat"><div class="l">Риск 3</div><div class="n">Потеря следа</div><div class="small">Нельзя ответить, кто и на каком основании решил.</div></div>
+  </div>
+
+  <div class="divider"></div>
+  <div class="kicker" style="margin-bottom:2.5mm">Как выглядит правильный контур</div>
+  <div class="flow">
+    <div class="step"><b>01 · ЗАПРОС</b><span>цель и роль</span></div><div class="arrow">›</div>
+    <div class="step"><b>02 · ПЛАН</b><span>шаги и риски</span></div><div class="arrow">›</div>
+    <div class="step"><b>03 · ФАКТЫ</b><span>MCP read-only</span></div><div class="arrow">›</div>
+    <div class="step"><b>04 · РЕШЕНИЕ</b><span>человек / policy</span></div><div class="arrow">›</div>
+    <div class="step"><b>05 · СЛЕД</b><span>action + evidence</span></div>
+  </div>
+
+  <div class="foot"><span>Nordicore Agent · problem</span><span>Ответственность важнее скорости</span><span class="pnum">03</span></div>
+</section>
+
+<!-- 4 SOLUTION -->
+<section class="page">
+  <div class="header"><div class="brandline"><div class="mark">N</div><div><b>NORDEKOR</b><small>INDUSTRIAL AI · AGENT SYSTEMS</small></div></div><div class="tag">Architecture</div></div>
+  <div class="kicker">03 / Решение</div>
+  <h2>Платформа вокруг агента</h2>
+  <p class="lead" style="margin-bottom:4mm">Пять шагов от запроса до следа. Каждый шаг имеет вход, выход и владельца.</p>
+  <img class="arch" src="architecture.png" alt="Схема контура Nordicore Agent: входы, ядро, оркестратор, human approval, evidence">
+  <div class="caption"><b>Схема контура.</b> Санитизированная архитектурная схема; не содержит внутренних URL и данных.</div>
+  <div class="flow">
+    <div class="step"><b>01 · ВХОДЫ</b><span>Console/PWA, планшет, голос, Telegram, API</span></div><div class="arrow">›</div>
+    <div class="step"><b>02 · ЯДРО</b><span>Agent API, tool loop, MCP gateway, memory/RAG</span></div><div class="arrow">›</div>
+    <div class="step"><b>03 · РАБОТА</b><span>тикет, смена, job, retry, tenant</span></div><div class="arrow">›</div>
+    <div class="step"><b>04 · ЧЕЛОВЕК</b><span>human-gate, approvals, checkpoints</span></div><div class="arrow">›</div>
+    <div class="step"><b>05 · СЛЕД</b><span>action, evidence, trace, обучение</span></div>
+  </div>
+  <div class="grid2" style="margin-top:6mm">
+    <div class="card accent"><h3>Детерминированное ядро</h3><p>Тикеты, смены, job и политики — код и состояние. LLM выбирает шаг, но не подменяет учёт.</p></div>
+    <div class="card good"><h3>Обратный поток</h3><p>Принятые правки и evidence возвращаются в обучение. Прошлые отчёты не переписываются задним числом.</p></div>
+  </div>
+
+  <div class="divider"></div>
+  <div class="grid3">
+    <div class="card good"><h3>Контракт</h3><p>Один вход, один trace_id и один владелец результата на всём пути.</p></div>
+    <div class="card"><h3>Изоляция</h3><p>Инструменты разбиты по профилям: read-only, write, approval.</p></div>
+    <div class="card warn"><h3>Отказ</h3><p>Инструмент недоступен — статус «нет данных», а не «готово».</p></div>
+  </div>
+
+  <div class="foot"><span>Nordicore Agent · architecture</span><span>От оператора до evidence</span><span class="pnum">04</span></div>
+</section>
+
+<!-- 5 OPS SCREEN -->
+<section class="page">
+  <div class="header"><div class="brandline"><div class="mark">N</div><div><b>NORDEKOR</b><small>INDUSTRIAL AI · AGENT SYSTEMS</small></div></div><div class="tag">Product surface</div></div>
+  <div class="kicker">04 / Пульт смены</div>
+  <h2>Один экран: что происходит и что ждёт человека</h2>
+  <p class="lead" style="margin-bottom:3mm">Очередь, статусы, gate и последний след — рядом. Ни один write-action не запускается из очереди автоматически.</p>
+  <img class="shot" src="screens/ops-console.png" alt="Санитизированный концепт пульта смены">
+  <div class="caption"><b>Санитизированный UI-концепт.</b> Демо-данные; не интерфейс заказчика. Показывает состав экрана, а не внедрённые метрики.</div>
+  <div class="grid3" style="margin-top:4mm">
+    <div class="card"><h3>Очередь</h3><p>Тикет → job → evidence. Видно, что в работе, что готово и что ждёт.</p></div>
+    <div class="card"><h3>Gate</h3><p>Действие с риском записи подсвечено и не выполняется без подтверждения.</p></div>
+    <div class="card"><h3>Trace</h3><p>Последний след всегда на экране: запрос → инструмент → approval → evidence.</p></div>
+  </div>
+
+  <div class="divider"></div>
+  <div class="two-col">
+    <div class="quote" style="margin:0">Пульт не прячет сложность. Он показывает, где агент работает, где ждёт человека и чем подтверждён результат.</div>
+    <div class="card"><h3>Что не показываем</h3><p style="margin-bottom:0">Клиентские данные, реальные имена, внутренние URL и внедренческие метрики. Это концепт поверхности.</p></div>
+  </div>
+
+  <div class="foot"><span>Nordicore Agent · product surface</span><span>Sanitized UI concept · demo data</span><span class="pnum">05</span></div>
+</section>
+
+<!-- 6 APPROVAL -->
+<section class="page">
+  <div class="header"><div class="brandline"><div class="mark">N</div><div><b>NORDEKOR</b><small>INDUSTRIAL AI · AGENT SYSTEMS</small></div></div><div class="tag">Human gate</div></div>
+  <div class="kicker">05 / Human-in-the-loop</div>
+  <h2>Опасное действие сначала останавливается</h2>
+  <p class="lead" style="margin-bottom:3mm">Публикация, запись, изменение доступа готовятся агентом, но выполняются только после явного решения человека.</p>
+  <img class="shot" src="screens/human-gate.png" alt="Санитизированный концепт подтверждения действия">
+  <div class="caption"><b>Санитизированный UI-концепт.</b> Показаны риск, основание, роль и цепочка решения; данные демонстрационные.</div>
+  <div class="grid3" style="margin-top:4mm">
+    <div class="card good"><h3>Явное решение</h3><p>Кто подтвердил, когда и на каком основании. Без «молчаливого согласия».</p></div>
+    <div class="card warn"><h3>Риск виден</h3><p>Тип действия, внешний канал и доступность rollback — до нажатия.</p></div>
+    <div class="card"><h3>Ничего не сделано до gate</h3><p>До approval нет записи во внешний канал и нет статуса «готово».</p></div>
+  </div>
+
+  <div class="divider"></div>
+  <div class="grid4">
+    <div class="card"><h3>Явно</h3><p>Кнопка — не согласие по умолчанию.</p></div>
+    <div class="card"><h3>Роль</h3><p>Кто именно имеет право подтвердить.</p></div>
+    <div class="card"><h3>Риск</h3><p>Тип действия и внешний канал.</p></div>
+    <div class="card"><h3>Откат</h3><p>Доступен ли rollback до действия.</p></div>
+  </div>
+
+  <div class="foot"><span>Nordicore Agent · human gate</span><span>Approval before action</span><span class="pnum">06</span></div>
+</section>
+
+<!-- 7 EVIDENCE -->
+<section class="page">
+  <div class="header"><div class="brandline"><div class="mark">N</div><div><b>NORDEKOR</b><small>INDUSTRIAL AI · AGENT SYSTEMS</small></div></div><div class="tag">Evidence / trace</div></div>
+  <div class="kicker">06 / Evidence</div>
+  <h2>«Сделано» — только после следа</h2>
+  <p class="lead" style="margin-bottom:3mm">Ответ модели — не результат. Результат — подтверждённое действие, связанные факты и неизменяемая цепочка событий.</p>
+  <img class="shot" src="screens/evidence-trace.png" alt="Санитизированный концепт evidence и trace">
+  <div class="caption"><b>Санитизированный UI-концепт.</b> Шесть шагов от запроса до evidence; trace_id и данные синтетические.</div>
+  <div class="grid4" style="margin-top:4mm">
+    <div class="card good"><h3>Verified</h3><p>Статус появляется после проверки действия.</p></div>
+    <div class="card"><h3>Immutable</h3><p>Отчёт не переписывается задним числом.</p></div>
+    <div class="card"><h3>Exportable</h3><p>Цепочка выгружается в audit/JSON.</p></div>
+    <div class="card warn"><h3>Честный отказ</h3><p>Нет данных — значит «нет данных», не «готово».</p></div>
+  </div>
+
+  <div class="divider"></div>
+  <div class="callout"><b>Evidence — не лог ради лога.</b> Это основание, по которому можно объяснить решение, воспроизвести шаги и отделить ошибку инструмента от ошибки модели.</div>
+
+  <div class="foot"><span>Nordicore Agent · evidence</span><span>Trace is the result</span><span class="pnum">07</span></div>
+</section>
+
+<!-- 8 CAPABILITY MAP -->
+<section class="page">
+  <div class="header"><div class="brandline"><div class="mark">N</div><div><b>NORDEKOR</b><small>INDUSTRIAL AI · AGENT SYSTEMS</small></div></div><div class="tag">Capability map</div></div>
+  <div class="kicker">07 / Возможности</div>
+  <h2>Не только «тикет → gate → evidence»</h2>
+  <p class="lead" style="margin-bottom:2.5mm">Один агентский контур: интерфейсы, ядро, власть оператора, безопасность, OT, язык, контент и обучение.</p>
+  <img class="arch" src="capability-map.png" alt="Полная карта возможностей Nordicore Agent">
+  <div class="caption" style="margin-bottom:2.5mm"><b>Карта возможностей.</b> Восемь слоёв; карта показывает состав контура, а не зрелость каждого пункта.</div>
+  <table>
+    <tr><th style="width:24%">Слой</th><th>Что входит</th></tr>
+    <tr><td><b>Интерфейсы</b></td><td>Console/PWA/Capacitor, /ask + OpenAPI, планшет цеха, голос/IVR, Telegram/mobile, Service Desk/1C/почта</td></tr>
+    <tr><td><b>Ядро агента</b></td><td><b>orchestrator_v9</b>, dispatcher, tool loop, MCP gateway, local/cloud/hybrid LLM, memory/RAG, tools</td></tr>
+    <tr><td><b>Власть оператора</b></td><td>Тикеты и tenant, смены/job, human-gate, approvals, trace/evidence, checkpoints/rollback, canary</td></tr>
+    <tr><td><b>Безопасность/Ops</b></td><td>fail-closed, read-only профили, path allowlist, OT-write gate, tenant isolation, health/metrics, audit</td></tr>
+    <tr><td><b>Industrial/OT</b></td><td>Modbus, OPC UA, AAS pilot, ИКСАР glasses/tablet, industrial handoff, incident/shift; без переписывания SCADA/PLC</td></tr>
+    <tr><td><b>Знание/язык</b></td><td>Language Lab: <b>russian_normative</b> / <b>bukvitsa_interpretive</b>, claims/provenance, eval v3/IAA, SFT/LoRA gate, RAG/corpus</td></tr>
+    <tr><td><b>Контент/маркетплейс</b></td><td>Content Studio, ComfyUI/TTS, QC/publish gate, Ozon/WB/ЯМ, supply chain/PIM, ads read-only</td></tr>
+    <tr><td><b>Обучение/MCP</b></td><td>ACI accept-only, SFT/DPO, canary/snapshots, MCP-пул, sibling products, no silent weights</td></tr>
+  </table>
+  <div class="foot"><span>Nordicore Agent · capability map</span><span>Eight layers, one authority contour</span><span class="pnum">08</span></div>
+</section>
+
+<!-- 9 SECURITY -->
+<section class="page dark">
+  <div class="header"><div class="brandline"><div class="mark">N</div><div><b>NORDEKOR</b><small>INDUSTRIAL AI · AGENT SYSTEMS</small></div></div><div class="tag">Safety / OT</div></div>
+  <div class="kicker">08 / Границы</div>
+  <h2 style="color:#f2f8ff">Агент не получает «все права»</h2>
+  <p class="lead" style="color:#b7cee4">Безопасность — это не фильтр в конце. Это форма контура: что можно читать, что можно готовить и где обязателен человек.</p>
+  <div class="grid3" style="margin-top:7mm">
+    <div class="card" style="background:rgba(255,255,255,.04);border-color:rgba(103,232,249,.22)"><div class="num">01 / FAIL-CLOSED</div><h3 style="color:#e8f0fc">Не знаешь — не делай</h3><p style="color:#b7cee4">Нет политики, профиля или evidence — действие не запускается. Ошибка инструмента не превращается в «готово».</p></div>
+    <div class="card" style="background:rgba(255,255,255,.04);border-color:rgba(251,191,36,.25)"><div class="num">02 / OT BOUNDARY</div><h3 style="color:#e8f0fc">Без переписывания SCADA</h3><p style="color:#b7cee4">Industrial-контур читает и готовит. Real OT-write запрещён без отдельного контура, проверки и человека.</p></div>
+    <div class="card" style="background:rgba(255,255,255,.04);border-color:rgba(52,211,153,.25)"><div class="num">03 / TENANT</div><h3 style="color:#e8f0fc">Правды не смешиваются</h3><p style="color:#b7cee4">Завод, контент и язык — разные truth-domains. Tenant/site и роли разделяют доступ и данные.</p></div>
+  </div>
+  <table style="margin-top:7mm;background:rgba(255,255,255,.03);border-radius:3mm;overflow:hidden">
+    <tr><th style="background:rgba(255,255,255,.06);color:#d8e6f5;border-color:rgba(255,255,255,.1)">Разрешено по умолчанию</th><th style="background:rgba(255,255,255,.06);color:#d8e6f5;border-color:rgba(255,255,255,.1)">Требует отдельного контура</th></tr>
+    <tr><td style="color:#b7cee4;border-color:rgba(255,255,255,.08)">Чтение фактов, диагностика, подготовка отчёта, trace</td><td style="color:#f3d49a;border-color:rgba(255,255,255,.08)">Запись в OT, публикация, изменение доступа, необратимые действия</td></tr>
+    <tr><td style="color:#b7cee4;border-color:rgba(255,255,255,.08)">Read-only MCP-профили, allowlist путей</td><td style="color:#f3d49a;border-color:rgba(255,255,255,.08)">Любой write без approval, evidence или rollback</td></tr>
+  </table>
+  <div class="callout" style="margin-top:6mm">Это не сертификация и не замена ПАК/SCADA. Это инженерная граница: система не притворяется, что имеет право на всё.</div>
+
+  <div class="divider"></div>
+  <div class="grid3">
+    <div class="card" style="background:rgba(255,255,255,.04);border-color:rgba(103,232,249,.22)"><h3 style="color:#e8f0fc">Read-only</h3><p style="color:#b7cee4">Диагностика и факты — без права записи.</p></div>
+    <div class="card" style="background:rgba(255,255,255,.04);border-color:rgba(251,191,36,.25)"><h3 style="color:#e8f0fc">Approval</h3><p style="color:#b7cee4">Запись и публикация — только через человека.</p></div>
+    <div class="card" style="background:rgba(255,255,255,.04);border-color:rgba(52,211,153,.25)"><h3 style="color:#e8f0fc">Audit</h3><p style="color:#b7cee4">Каждое решение оставляет след и основание.</p></div>
+  </div>
+  <div class="foot"><span>Nordicore Agent · safety</span><span>Fail-closed · OT-safe</span><span class="pnum">09</span></div>
+</section>
+
+<!-- 10 LEARNING -->
+<section class="page">
+  <div class="header"><div class="brandline"><div class="mark">N</div><div><b>NORDEKOR</b><small>INDUSTRIAL AI · AGENT SYSTEMS</small></div></div><div class="tag">Learning / ACI</div></div>
+  <div class="kicker">09 / Обучение</div>
+  <h2>Учится на принятом, а не на всём подряд</h2>
+  <p class="lead">Обратная связь полезна только тогда, когда отделяет принятое от отклонённого и не позволяет тихо менять веса.</p>
+  <div class="grid3" style="margin-top:6mm">
+    <div class="card accent"><div class="num">01 / SIGNAL</div><h3>Принятая правка</h3><p>Источник — подтверждённое действие, accepted edit или разобранный кейс, а не любой ответ модели.</p></div>
+    <div class="card"><div class="num">02 / GATE</div><h3>SFT / DPO + eval</h3><p>Кандидат проходит проверку, canary и human gate. Изменение весов — отдельное решение.</p></div>
+    <div class="card good"><div class="num">03 / TRACE</div><h3>История не переписывается</h3><p>Отчёт и evidence остаются; можно понять, на чём учились и что изменилось.</p></div>
+  </div>
+  <div class="quote" style="margin-top:7mm">«No silent weights»: обучение не происходит за спиной оператора. <b>ACI accept-only</b> — не автоматическое «самоулучшение».</div>
+  <div class="two-col" style="margin-top:7mm">
+    <div><h3>Что даёт контур</h3><ul class="bullets"><li>повторяемые кейсы вместо «магии»;</li><li>отделение ошибки инструмента от ошибки модели;</li><li>rollback и canary для рискованных изменений;</li><li>связь обучения с реальным результатом.</li></ul></div>
+    <div class="card warn"><h3>Чего не обещаем</h3><p style="margin-bottom:0">Нет обещания «агент сам станет лучше». Есть контролируемый цикл, где решение и данные проверяемы.</p></div>
+  </div>
+
+  <div class="divider"></div>
+  <div class="flow">
+    <div class="step"><b>01 · ACCEPT</b><span>принятая правка</span></div><div class="arrow">›</div>
+    <div class="step"><b>02 · SFT/DPO</b><span>кандидат</span></div><div class="arrow">›</div>
+    <div class="step"><b>03 · EVAL</b><span>регрессия</span></div><div class="arrow">›</div>
+    <div class="step"><b>04 · CANARY</b><span>ограниченный запуск</span></div><div class="arrow">›</div>
+    <div class="step"><b>05 · GATE</b><span>человек / откат</span></div>
+  </div>
+
+  <div class="foot"><span>Nordicore Agent · learning</span><span>Accepted-only feedback</span><span class="pnum">10</span></div>
+</section>
+
+<!-- 11 LANGUAGE/CONTENT/MARKETPLACE -->
+<section class="page">
+  <div class="header"><div class="brandline"><div class="mark">N</div><div><b>NORDEKOR</b><small>INDUSTRIAL AI · AGENT SYSTEMS</small></div></div><div class="tag">Adjacent domains</div></div>
+  <div class="kicker">10 / Соседние контуры</div>
+  <h2>Один агент — разные правды</h2>
+  <p class="lead">Завод, язык и контент нельзя смешивать в один «универсальный ответ». У каждого контура свои источники, правила и gates.</p>
+  <div class="three-col" style="margin-top:6mm">
+    <div class="card accent"><div class="num">LANGUAGE LAB</div><h3>Язык и нормативка</h3><p><b>russian_normative</b> и <b>bukvitsa_interpretive</b> — два truth-domain. Claims/provenance, eval v3/IAA, SFT/LoRA gate.</p><div class="chips" style="margin-top:3mm"><span class="chip cy">provenance</span><span class="chip">eval</span></div></div>
+    <div class="card"><div class="num">CONTENT STUDIO</div><h3>Контент</h3><p>ComfyUI/TTS, QC, publish gate. Контент-контур ведёт производство материалов, но не подменяет заводскую правду.</p><div class="chips" style="margin-top:3mm"><span class="chip">QC</span><span class="chip am">publish gate</span></div></div>
+    <div class="card"><div class="num">MARKETPLACE</div><h3>Кабинеты</h3><p>Ozon/WB/ЯМ, supply chain/PIM, ads read-only. Данные кабинетов не становятся «истиной» агента без evidence.</p><div class="chips" style="margin-top:3mm"><span class="chip">read-only</span><span class="chip">PIM</span></div></div>
+  </div>
+  <div class="divider"></div>
+  <div class="grid3">
+    <div class="stat"><div class="l">Общее ядро</div><div class="n">Authority</div><div class="small">роли, tenant, approval, trace</div></div>
+    <div class="stat"><div class="l">Разные gates</div><div class="n">Domains</div><div class="small">завод / язык / контент / кабинеты</div></div>
+    <div class="stat"><div class="l">Один след</div><div class="n">Trace</div><div class="small">кто, что, на каком основании</div></div>
+  </div>
+  <div class="callout" style="margin-top:6mm">Это карта направлений, а не утверждение, что все они одинаково зрелые. Кейс показывает архитектурный замысел и границы, а не внедренческие метрики.</div>
+
+  <div class="divider"></div>
+  <div class="grid2">
+    <div class="card accent"><h3>Что общего</h3><p>Роли, tenant/site, approval, trace и честные статусы. Это ядро власти оператора.</p></div>
+    <div class="card warn"><h3>Что нельзя смешивать</h3><p>Нормативку, контент и данные кабинетов. У каждого домена свои источники и gates.</p></div>
+  </div>
+
+  <div class="foot"><span>Nordicore Agent · domains</span><span>Separate truths, shared authority</span><span class="pnum">11</span></div>
+</section>
+
+<!-- 12 ENGINEERING -->
+<section class="page">
+  <div class="header"><div class="brandline"><div class="mark">N</div><div><b>NORDEKOR</b><small>INDUSTRIAL AI · AGENT SYSTEMS</small></div></div><div class="tag">Engineering</div></div>
+  <div class="kicker">11 / Инженерия</div>
+  <h2>Ключевые trade-offs</h2>
+  <p class="lead">Архитектура — это не список технологий, а набор сознательных ограничений.</p>
+  <table style="margin-top:5mm">
+    <tr><th style="width:30%">Решение</th><th>Плюс</th><th style="width:28%">Цена</th></tr>
+    <tr><td><b>Human-gate на запись</b></td><td>Безопасность и объяснимость</td><td>Медленнее; нужен человек</td></tr>
+    <tr><td><b>Детерминированное ядро + LLM</b></td><td>Проверяемость, учёт, rollback</td><td>Больше кода и состояний</td></tr>
+    <tr><td><b>Монорепо</b></td><td>Единый контракт</td><td>Сложнее onboarding</td></tr>
+    <tr><td><b>Multi-contour</b></td><td>Правды не смешиваются</td><td>Больше границ и gates</td></tr>
+    <tr><td><b>MCP-профили</b></td><td>Явные права инструментов</td><td>Нужна дисциплина профилей</td></tr>
+    <tr><td><b>Accept-only обучение</b></td><td>Нет тихих изменений</td><td>Медленнее цикл</td></tr>
+  </table>
+  <div class="divider"></div>
+  <h3>Стек</h3>
+  <div class="chips" style="margin-top:2mm"><span class="chip">Python</span><span class="chip">FastAPI</span><span class="chip">Pydantic</span><span class="chip">Node/TypeScript</span><span class="chip">React</span><span class="chip">PostgreSQL</span><span class="chip">Docker</span><span class="chip">MCP</span><span class="chip">LLM/RAG</span><span class="chip">GitHub Actions</span></div>
+  <div class="grid2" style="margin-top:6mm">
+    <div class="card"><h3>Что важно в коде</h3><p>Явные контракты, fail-closed, trace на каждом шаге, отсутствие «тихих» прав и отдельные профили для read/write.</p></div>
+    <div class="card"><h3>Что важно в эксплуатации</h3><p>Health/metrics, audit, canary, rollback и честные статусы при отказе инструментов.</p></div>
+  </div>
+
+  <div class="divider"></div>
+  <div class="quote" style="margin:0">Хорошая архитектура здесь — не «больше автономии», а точное место, где автономия обязана остановиться.</div>
+
+  <div class="foot"><span>Nordicore Agent · engineering</span><span>Constraints before features</span><span class="pnum">12</span></div>
+</section>
+
+<!-- 13 LIMITS -->
+<section class="page">
+  <div class="header"><div class="brandline"><div class="mark">N</div><div><b>NORDEKOR</b><small>INDUSTRIAL AI · AGENT SYSTEMS</small></div></div><div class="tag">Limits</div></div>
+  <div class="kicker">12 / Границы кейса</div>
+  <h2>Что этот кейс не доказывает</h2>
+  <p class="lead">Честный кейс начинается с границ. Здесь нет обещания «полностью автономного завода».</p>
+  <div class="grid2" style="margin-top:6mm">
+    <div class="card warn"><div class="num">НЕ SCADA</div><h3>Не замена ПАК/SCADA</h3><p>Industrial-контур не переписывает SCADA/PLC и не заменяет сертифицированную автоматику.</p></div>
+    <div class="card warn"><div class="num">NO METRICS</div><h3>Нет внедренческих цифр</h3><p>Метрики, клиенты и детали внедрения не раскрываются (NDA). Нельзя переносить цифры из других кейсов.</p></div>
+    <div class="card"><div class="num">UI CONCEPTS</div><h3>Экраны — концепты</h3><p>Скриншоты в кейсе санитизированы и показывают структуру интерфейса, а не реальные данные заказчика.</p></div>
+    <div class="card"><div class="num">OT SAFETY</div><h3>Real OT-write запрещён</h3><p>Без отдельного контура, проверки и человека запись в OT не является частью этого кейса.</p></div>
+  </div>
+  <div class="quote" style="margin-top:7mm">Ценность кейса — в архитектуре ответственности: кто решает, что считается доказательством и где человек обязателен.</div>
+  <div class="grid3" style="margin-top:5mm">
+    <div class="stat"><div class="l">Можно проверить</div><div class="n">Схему</div><div class="small">роли, gates, trace, границы</div></div>
+    <div class="stat"><div class="l">Нельзя вывести</div><div class="n">ROI</div><div class="small">без данных внедрения</div></div>
+    <div class="stat"><div class="l">Запрос</div><div class="n">Demo</div><div class="small">архитектурный разбор по запросу</div></div>
+  </div>
+
+  <div class="callout" style="margin-top:4mm">Если нужен proof-point, его нужно собирать на конкретном контуре и с согласия заказчика — а не переносить цифры из чужого внедрения.</div>
+
+  <div class="foot"><span>Nordicore Agent · limits</span><span>Honest scope</span><span class="pnum">13</span></div>
+</section>
+
+<!-- 14 END -->
+<section class="page dark">
+  <div class="header"><div class="brandline"><div class="mark">N</div><div><b>NORDEKOR</b><small>INDUSTRIAL AI · AGENT SYSTEMS</small></div></div><div class="tag">Contact</div></div>
+  <div class="kicker">13 / Дальше</div>
+  <h2 style="font-size:30pt;color:#f4f9ff;max-width:160mm">Агент, которому можно доверить смену</h2>
+  <p class="lead" style="color:#b7cee4;max-width:150mm">Если нужен разбор архитектуры, демо контура или обсуждение pilot-сценария — напишите. Код продукта и клиентские данные в публичный кейс не входят.</p>
+  <div class="end">
+    <div><div class="big" style="color:#f4f9ff">Nordicore Agent</div><div class="small" style="color:#9db6d1">Industrial agent platform · human-in-the-loop · evidence · OT-safe</div></div>
+    <div style="text-align:right"><div class="small" style="color:#9db6d1;line-height:2">nordicore.ru<br>github.com/veless222<br>github.com/veless222/nordicore-agent-case</div></div>
+  </div>
+  <div class="grid3" style="margin-top:10mm">
+    <div class="card" style="background:rgba(255,255,255,.04);border-color:rgba(103,232,249,.2)"><h3 style="color:#e8f0fc">Кейс</h3><p style="color:#b7cee4">PDF и исходные схемы — в репозитории.</p></div>
+    <div class="card" style="background:rgba(255,255,255,.04);border-color:rgba(103,232,249,.2)"><h3 style="color:#e8f0fc">Лицензия</h3><p style="color:#b7cee4">CC BY-NC-ND 4.0: делиться с атрибуцией, без коммерции и производных.</p></div>
+    <div class="card" style="background:rgba(255,255,255,.04);border-color:rgba(251,191,36,.2)"><h3 style="color:#e8f0fc">Граница</h3><p style="color:#b7cee4">Без кода продукта, клиентских данных и NDA-метрик.</p></div>
+  </div>
+
+  <div class="divider"></div>
+  <div class="grid2">
+    <div><h3>Что обсудить</h3><ul class="bullets"><li>pilot-сценарий и границы OT;</li><li>роли, gates и evidence для вашего процесса;</li><li>интеграции MCP и формат trace.</li></ul></div>
+    <div><h3>Формат</h3><ul class="bullets"><li>архитектурный разбор 45–60 минут;</li><li>демо санитизированного контура;</li><li>без доступа к прод-данным.</li></ul></div>
+  </div>
+
+  <div class="foot"><span>Nordicore Agent · sanitized case study · 2026</span><span>CC BY-NC-ND 4.0</span><span class="pnum">14</span></div>
+</section>
+
+</body>
+</html>

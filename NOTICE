@@ -12,8 +12,9 @@ purposes, without remixing or creating derivatives. Commercial use, resale,
 sublicensing and derivative works require separate written permission.
 
 Scope:
-- This repository contains documentation, diagrams, a PDF and a social preview asset.
+- This repository contains documentation, diagrams, a PDF, HTML source, a social preview and sanitized UI concept images.
 - It does NOT contain the product source code, live data, client data or API access.
+- The UI concept images under docs/screens/ are synthetic and contain no client data.
 - Product names, logos and trademarks remain the property of their owners and are
   not licensed under CC BY-NC-ND 4.0.
 
