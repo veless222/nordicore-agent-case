@@ -1,4 +1,4 @@
-# Nordicore Agent: агент, которому можно доверить смену
+# NORDCORE Agent: агент, которому можно доверить смену
 
 [![Case study](https://img.shields.io/badge/case%20study-PDF-0891b2?style=flat-square)](docs/case-study.pdf)
 [![License: CC BY-NC-ND 4.0](https://img.shields.io/badge/license-CC%20BY--NC--ND%204.0-64748b?style=flat-square)](LICENSE)
@@ -9,7 +9,7 @@
 
 [Скачать PDF](docs/case-study.pdf) · [Архитектура](docs/architecture.png) · [Карта возможностей](docs/capability-map.png) · [HTML-источник](docs/case-study.html)
 
-![Обложка кейса Nordicore Agent](docs/cover.png)
+![Обложка кейса NORDCORE Agent](docs/cover.png)
 
 ## Коротко
 
@@ -62,7 +62,7 @@
 05 СЛЕД       action · evidence · trace · обучение
 ```
 
-![Схема контура Nordicore Agent](docs/architecture.png)
+![Схема контура NORDCORE Agent](docs/architecture.png)
 
 **Схема контура.** Санитизированная архитектурная схема; без внутренних URL и данных.
 
